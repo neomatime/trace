@@ -1,6 +1,7 @@
 'use client'
 
-import { useEffect, useRef } from 'react'
+import { useEffect, useId, useRef } from 'react'
+import { motion } from 'motion/react'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { cn } from '@/lib/utils'
 
@@ -16,6 +17,7 @@ export function PageTabs({
   className?: string
 }) {
   const listRef = useRef<HTMLDivElement>(null)
+  const underlineId = useId()
   useEffect(() => {
     const frame = window.requestAnimationFrame(() => {
       listRef.current?.querySelector<HTMLElement>('[aria-selected="true"]')?.scrollIntoView({behavior:'smooth',block:'nearest',inline:'center'})
@@ -37,13 +39,22 @@ export function PageTabs({
               key={tab}
               onClick={() => onChange(tab)}
               className={cn(
-                '-mb-px whitespace-nowrap border-b-2 pb-3 text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2',
+                'relative -mb-px whitespace-nowrap border-b-2 border-transparent pb-3 text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2',
                 isActive
-                  ? 'border-brand font-semibold text-brand'
-                  : 'border-transparent text-muted-foreground hover:text-foreground',
+                  ? 'font-semibold text-brand'
+                  : 'text-muted-foreground hover:text-foreground',
               )}
             >
               {tab}
+              {/* The underline slides to the selected tab. */}
+              {isActive && (
+                <motion.span
+                  layoutId={`${underlineId}-underline`}
+                  aria-hidden
+                  className="absolute inset-x-0 -bottom-0.5 h-0.5 rounded-full bg-brand"
+                  transition={{ type: 'tween', duration: 0.26, ease: [0.2, 0, 0, 1] }}
+                />
+              )}
             </button>
           )
         })}

@@ -1,9 +1,12 @@
 'use client'
 
-import { useEffect, useId, useRef } from 'react'
+import { useEffect, useId, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { X } from 'lucide-react'
 import { cn } from '@/lib/utils'
+
+/** How long a closing dialog stays mounted while it fades out (matches duration-200). */
+export const DIALOG_EXIT_MS = 200
 
 export interface DialogProps {
   open: boolean
@@ -19,6 +22,14 @@ export function Dialog({ open, onClose, title, description, children, className,
   const titleId = useId()
   const descriptionId = useId()
   const dialogRef = useRef<HTMLElement>(null)
+  // Stay mounted briefly after closing so the dialog can fade out instead of vanishing.
+  const [present, setPresent] = useState(open)
+  if (open && !present) setPresent(true)
+  useEffect(() => {
+    if (open || !present) return
+    const timer = window.setTimeout(() => setPresent(false), DIALOG_EXIT_MS)
+    return () => window.clearTimeout(timer)
+  }, [open, present])
   useEffect(() => {
     if (!open) return
     const previousFocus = document.activeElement as HTMLElement | null
@@ -40,11 +51,11 @@ export function Dialog({ open, onClose, title, description, children, className,
     return () => {document.removeEventListener('keydown', closeOnEscape);document.body.style.overflow=previousOverflow;previousFocus?.focus()}
   }, [onClose, open])
 
-  if (!open) return null
+  if (!present) return null
 
   return createPortal(
-    <div role="presentation" className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4" onMouseDown={onClose}>
-      <section ref={dialogRef} role="dialog" aria-modal="true" aria-labelledby={titleId} aria-describedby={description ? descriptionId : undefined} className={cn('w-full max-w-lg rounded-xl border border-border bg-card p-6 shadow-xl motion-safe:animate-in motion-safe:fade-in motion-safe:zoom-in-95', className)} onMouseDown={(event) => event.stopPropagation()}>
+    <div role="presentation" className={cn('fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4 backdrop-blur-[2px] duration-200 fill-mode-forwards', open ? 'animate-in fade-in' : 'pointer-events-none animate-out fade-out')} onMouseDown={open ? onClose : undefined}>
+      <section ref={dialogRef} role="dialog" aria-modal="true" aria-labelledby={titleId} aria-describedby={description ? descriptionId : undefined} className={cn('w-full max-w-lg rounded-xl border border-border bg-card p-6 shadow-xl duration-200 fill-mode-forwards', open ? 'animate-in fade-in zoom-in-95 slide-in-from-bottom-2' : 'animate-out fade-out zoom-out-95', className)} onMouseDown={(event) => event.stopPropagation()}>
         <div className="flex items-start justify-between gap-4">
           <div>
             <h2 id={titleId} className="text-lg font-semibold">{title}</h2>

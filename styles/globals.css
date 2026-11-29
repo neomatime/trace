@@ -2,6 +2,7 @@
 @import 'tw-animate-css';
 @import 'shadcn/tailwind.css';
 @import './trace-tokens.css';
+@import './motion.css';
 
 @custom-variant dark (&:is(.dark *));
 

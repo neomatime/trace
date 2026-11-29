@@ -1,7 +1,7 @@
 import { AlertCircle, LoaderCircle, RefreshCw } from 'lucide-react'
 import { cn } from '@/lib/utils'
 
-export function Skeleton({className}:{className?:string}){return <span aria-hidden="true" className={cn('block animate-pulse rounded-md bg-muted motion-reduce:animate-none',className)}/>} 
+export function Skeleton({className}:{className?:string}){return <span aria-hidden="true" className={cn('trace-skeleton block rounded-md bg-muted',className)}/>} 
 
 export function TableSkeleton({rows=6}:{rows?:number}){return <div role="status" aria-label="Loading records" className="overflow-hidden rounded-lg border border-border"><div className="flex gap-5 border-b border-border bg-muted/20 p-4">{['w-28','w-20','w-16','w-14','w-12'].map((width,index)=><Skeleton key={index} className={`h-3 ${width}`}/>)}</div><div className="divide-y divide-border">{Array.from({length:rows}).map((_,index)=><div key={index} className="grid grid-cols-[42px_1.5fr_1fr_1fr_100px] items-center gap-4 p-4"><Skeleton className="size-8 rounded-full"/><div className="space-y-2"><Skeleton className="h-3 w-4/5"/><Skeleton className="h-2.5 w-2/5"/></div><Skeleton className="h-3 w-3/4"/><Skeleton className="h-3 w-2/3"/><Skeleton className="h-7 w-20"/></div>)}</div><span className="sr-only">Loading records…</span></div>}
 

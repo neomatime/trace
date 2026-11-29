@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react'
 import Image from 'next/image'
 import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
+import { motion } from 'motion/react'
 import {
   Layers,
   Clock,
@@ -109,18 +110,32 @@ export function AppSidebar({
             const Icon = navigationIcons[item.icon]
             return (
               <li key={item.href} className="relative">
+                {/* The active highlight glides between items instead of jumping. */}
                 {active && (
-                  <span className="absolute inset-y-1 left-0 w-0.5 rounded-full bg-brand" />
+                  <motion.span
+                    layoutId="sidebar-active-bg"
+                    aria-hidden
+                    className="absolute inset-0 rounded-lg bg-sidebar-accent"
+                    transition={{ type: 'tween', duration: 0.28, ease: [0.2, 0, 0, 1] }}
+                  />
+                )}
+                {active && (
+                  <motion.span
+                    layoutId="sidebar-active-bar"
+                    aria-hidden
+                    className="absolute inset-y-1 left-0 z-10 w-0.5 rounded-full bg-brand"
+                    transition={{ type: 'tween', duration: 0.28, ease: [0.2, 0, 0, 1] }}
+                  />
                 )}
                 <SidebarTooltip enabled={collapsed} content={item.label}><Link
                   href={item.href}
                   aria-label={collapsed ? item.label : undefined}
                   className={cn(
-                    'flex h-10 items-center rounded-lg text-sm transition-colors',
+                    'relative flex h-10 items-center rounded-lg text-sm transition-colors',
                     collapsed ? 'justify-center px-0' : 'gap-3 px-3',
                     active
-                      ? 'bg-sidebar-accent font-medium text-brand'
-                      : 'text-foreground hover:bg-sidebar-accent',
+                      ? 'font-medium text-brand'
+                      : 'text-foreground hover:bg-sidebar-accent/70',
                   )}
                 >
                   <Icon className="size-[18px] shrink-0" strokeWidth={active ? 2 : 1.75} />

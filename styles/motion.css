@@ -1,0 +1,141 @@
+/*
+ * TRACE motion layer.
+ * Calm and premium: short, soft, never bouncy. Everything here is switched off
+ * for people who ask their system to reduce motion (see the bottom of the file
+ * and the 0ms tokens in trace-tokens.css).
+ */
+
+@keyframes trace-rise {
+  from { opacity: 0; transform: translateY(var(--trace-rise-distance)); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes trace-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes trace-pop {
+  from { opacity: 0; transform: translateY(-4px) scale(0.98); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes trace-toast {
+  from { opacity: 0; transform: translateY(12px) scale(0.98); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes trace-grow-x {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+
+@keyframes trace-chart-in {
+  from { opacity: 0; transform: rotate(-24deg) scale(0.96); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes trace-shimmer {
+  from { background-position: 150% 0; }
+  to { background-position: -50% 0; }
+}
+
+/* Soft colour, border, shadow and press feedback on every interactive element.
+   Zero-specificity so any Tailwind transition utility still wins. */
+@layer base {
+  :where(a, button, summary, [role='button'], [role='tab'], [role='menuitem'], input, select, textarea) {
+    transition-property: color, background-color, border-color, text-decoration-color, fill, stroke, box-shadow, opacity, transform;
+    transition-duration: var(--trace-motion-fast);
+    transition-timing-function: var(--trace-ease-standard);
+  }
+
+  :where(button, [role='button']):not(:disabled):active {
+    transform: scale(0.985);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  /* Page content settles in section by section after navigation.
+     `backwards` fill keeps no transform once finished, so fixed and sticky
+     children behave normally afterwards. */
+  .trace-page > * > *:not(.trace-static) {
+    animation: trace-rise var(--trace-motion-page) var(--trace-ease-standard) backwards;
+  }
+  .trace-page > * > *:nth-child(2) { animation-delay: 40ms; }
+  .trace-page > * > *:nth-child(3) { animation-delay: 80ms; }
+  .trace-page > * > *:nth-child(4) { animation-delay: 120ms; }
+  .trace-page > * > *:nth-child(5) { animation-delay: 160ms; }
+  .trace-page > * > *:nth-child(6) { animation-delay: 200ms; }
+  .trace-page > * > *:nth-child(7) { animation-delay: 240ms; }
+  .trace-page > * > *:nth-child(n + 8) { animation-delay: 280ms; }
+
+  /* Progress bars fill from the left when they appear and glide when they change. */
+  [role='progressbar'] > * {
+    transform-origin: left center;
+    animation: trace-grow-x var(--trace-motion-fill) var(--trace-ease-standard) 120ms backwards;
+    transition: width var(--trace-motion-deliberate) var(--trace-ease-standard);
+  }
+  .trace-static [role='progressbar'] > * {
+    animation: none;
+  }
+
+  /* Donut and other image charts turn gently into place. */
+  .trace-page svg[role='img'] {
+    transform-origin: center;
+    animation: trace-chart-in var(--trace-motion-fill) var(--trace-ease-standard) 120ms backwards;
+  }
+
+  /* Marketing pages: the hero settles in on load; later sections rise as they
+     scroll into view (where the browser supports scroll-driven animation). */
+  .trace-reveal > *:first-child {
+    animation: trace-rise var(--trace-motion-page) var(--trace-ease-standard) backwards;
+  }
+  @supports (animation-timeline: view()) {
+    .trace-reveal > *:not(:first-child) {
+      animation: trace-rise linear both;
+      animation-timeline: view();
+      animation-range: entry 5% cover 25%;
+    }
+  }
+
+  /* Menus open with a short drop-in. */
+  [role='menu'],
+  [role='listbox'] {
+    transform-origin: top;
+    animation: trace-pop var(--trace-motion-standard) var(--trace-ease-standard) both;
+  }
+  [role='menu'][data-placement='top'] {
+    transform-origin: bottom;
+  }
+
+  /* Toasts rise in from the corner. */
+  .fixed[role='status'],
+  .fixed[role='alert'] {
+    animation: trace-toast var(--trace-motion-deliberate) var(--trace-ease-standard) both;
+  }
+
+  /* Loading placeholders get a slow, soft sheen instead of blinking. */
+  .trace-skeleton {
+    background-image: linear-gradient(90deg, transparent 0%, color-mix(in oklch, var(--background) 55%, transparent) 50%, transparent 100%);
+    background-size: 200% 100%;
+    background-repeat: no-repeat;
+    animation: trace-shimmer 1.6s ease-in-out infinite;
+  }
+}
+
+/* Belt and braces: if someone prefers reduced motion, nothing moves. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    animation-delay: 0ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

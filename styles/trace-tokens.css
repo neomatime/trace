@@ -2,7 +2,11 @@
   --trace-motion-fast: 120ms;
   --trace-motion-standard: 180ms;
   --trace-motion-deliberate: 240ms;
+  --trace-motion-page: 320ms;
+  --trace-motion-fill: 700ms;
+  --trace-rise-distance: 8px;
   --trace-ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  --trace-ease-exit: cubic-bezier(0.4, 0, 1, 1);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -10,5 +14,8 @@
     --trace-motion-fast: 0ms;
     --trace-motion-standard: 0ms;
     --trace-motion-deliberate: 0ms;
+    --trace-motion-page: 0ms;
+    --trace-motion-fill: 0ms;
+    --trace-rise-distance: 0px;
   }
 }
