@@ -1,20 +1,15 @@
 'use client'
 
 import { usePathname } from 'next/navigation'
-import { motion, useReducedMotion } from 'motion/react'
 
+/**
+ * Wraps each dashboard page. Keyed by route so the entrance plays on every
+ * navigation: the page's top-level sections settle in one after another
+ * (see `.trace-page` in styles/motion.css). Sections marked `.trace-static`
+ * (the audit header and tabs) stay put so switching tabs doesn't make them jump.
+ * Reduced-motion users get no movement (handled in CSS).
+ */
 export function ContentTransition({ children }: Readonly<{ children: React.ReactNode }>) {
   const pathname = usePathname()
-  const reduceMotion = useReducedMotion()
-
-  return (
-    <motion.div
-      key={pathname}
-      initial={reduceMotion ? false : { opacity: 0, y: 4 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: reduceMotion ? 0 : 0.18, ease: [0.2, 0, 0, 1] }}
-    >
-      {children}
-    </motion.div>
-  )
+  return <div key={pathname} className="trace-page">{children}</div>
 }

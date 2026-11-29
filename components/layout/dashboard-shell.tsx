@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import { MotionConfig } from 'motion/react'
 import { AppSidebar } from './app-sidebar'
 import { TopNavigation } from './top-navigation'
 import { ContentTransition } from './content-transition'
@@ -11,6 +12,9 @@ export function DashboardShell({ children }: Readonly<{ children: React.ReactNod
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false)
 
   return (
+    // reducedMotion="user": every Motion animation below (sliding indicators,
+    // menus) is skipped for people who ask their system to reduce motion.
+    <MotionConfig reducedMotion="user">
     <div className="min-h-screen bg-background">
       <AppSidebar
         collapsed={sidebarCollapsed}
@@ -29,5 +33,6 @@ export function DashboardShell({ children }: Readonly<{ children: React.ReactNod
         </main>
       </div>
     </div>
+    </MotionConfig>
   )
 }

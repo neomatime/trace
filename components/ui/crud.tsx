@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { Archive, CheckCircle2, Copy, Eye, MoreVertical, Pencil, RotateCcw, Trash2, X } from 'lucide-react'
-import { Dialog } from './dialog'
+import { DIALOG_EXIT_MS, Dialog } from './dialog'
 import { cn } from '@/lib/utils'
 import { Tooltip } from './tooltip'
 
@@ -80,11 +80,21 @@ export function ConfirmActionDialog({ open, onClose, onConfirm, title, descripti
 export type CrudField = { name: string; label: string; value: string; type?: 'text' | 'textarea' | 'select' | 'date'; options?: readonly string[]; required?: boolean }
 
 export function CrudFormDialog({ open, onClose, title, description, fields, submitLabel = 'Save changes', onSubmit }: { open: boolean; onClose: () => void; title: string; description?: string; fields: readonly CrudField[]; submitLabel?: string; onSubmit: (values: Record<string,string>) => void }) {
-  if (!open) return null
-  return <CrudFormDialogContent onClose={onClose} title={title} description={description} fields={fields} submitLabel={submitLabel} onSubmit={onSubmit}/>
+  // Keep the form mounted while the dialog fades out; a fresh instance (and fresh
+  // field state) is created every time the dialog opens again.
+  const [present, setPresent] = useState(open)
+  const [instance, setInstance] = useState(0)
+  if (open && !present) { setPresent(true); setInstance(current => current + 1) }
+  useEffect(() => {
+    if (open || !present) return
+    const timer = window.setTimeout(() => setPresent(false), DIALOG_EXIT_MS)
+    return () => window.clearTimeout(timer)
+  }, [open, present])
+  if (!present) return null
+  return <CrudFormDialogContent key={instance} open={open} onClose={onClose} title={title} description={description} fields={fields} submitLabel={submitLabel} onSubmit={onSubmit}/>
 }
 
-function CrudFormDialogContent({ onClose, title, description, fields, submitLabel, onSubmit }: { onClose: () => void; title: string; description?: string; fields: readonly CrudField[]; submitLabel: string; onSubmit: (values: Record<string,string>) => void }) {
+function CrudFormDialogContent({ open, onClose, title, description, fields, submitLabel, onSubmit }: { open: boolean; onClose: () => void; title: string; description?: string; fields: readonly CrudField[]; submitLabel: string; onSubmit: (values: Record<string,string>) => void }) {
   const [values, setValues] = useState<Record<string,string>>(() => Object.fromEntries(fields.map(field => [field.name, field.value])))
   const [errors, setErrors] = useState<Record<string,string>>({})
   const [busy, setBusy] = useState(false)
@@ -102,7 +112,7 @@ function CrudFormDialogContent({ onClose, title, description, fields, submitLabe
     setBusy(true)
     window.setTimeout(() => { onSubmit(values); setBusy(false); onClose() }, 450)
   }
-  return <><Dialog open onClose={close} title={title} description={description} className="max-w-xl">
+  return <><Dialog open={open} onClose={close} title={title} description={description} className="max-w-xl">
     <form onSubmit={submit} className="space-y-4">
       <div className="grid gap-4 sm:grid-cols-2">{fields.map(field => <label key={field.name} className={cn('text-xs font-semibold', field.type === 'textarea' && 'sm:col-span-2')}>{field.label}{field.required && <span className="text-brand"> *</span>}
         {field.type === 'textarea' ? <textarea rows={4} value={values[field.name] ?? ''} onChange={event => setValues(current => ({...current, [field.name]: event.target.value}))} className="mt-2 w-full resize-none rounded-md border border-border bg-background px-3 py-2 text-xs font-normal outline-none focus:border-brand" /> : field.type === 'select' ? <select value={values[field.name] ?? ''} onChange={event => setValues(current => ({...current, [field.name]: event.target.value}))} className="mt-2 h-10 w-full rounded-md border border-border bg-background px-3 text-xs font-normal outline-none focus:border-brand">{field.options?.map(option => <option key={option}>{option}</option>)}</select> : <input type={field.type === 'date' ? 'date' : 'text'} value={values[field.name] ?? ''} onChange={event => setValues(current => ({...current, [field.name]: event.target.value}))} className="mt-2 h-10 w-full rounded-md border border-border bg-background px-3 text-xs font-normal outline-none focus:border-brand" />}
